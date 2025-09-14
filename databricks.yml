@@ -1,0 +1,29 @@
+bundle:
+  name: "my_bundle"  # Your bundle's name (must be unique within your Databricks workspace)
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    # The default target uses 'mode: development' to create a development copy.
+    # - Deployed resources get prefixed with '[dev my_user_name]'
+    # - Any job schedules and triggers are paused by default.
+    # See also https://docs.databricks.com/dev-tools/bundles/deployment-modes.html.
+    mode: development
+    default: true
+    workspace:
+      host: "https://<your-databricks-host>" # URL of your Databricks workspace (e.g., https://your_instance.cloud.databricks.com)
+
+resources:
+  jobs:  # Define Databricks Jobs
+    my_simple_job:  # Unique identifier for your job
+      name: "SimpleJob"
+      tasks:
+        - task_key: "my_notebook_task" # Unique identifier for your task
+          notebook_task:
+            notebook_path: /Users/<your-email>/my_notebook # Path to your Databricks notebook
+          new_cluster:
+            spark_version: "12.2.x-scala2.12"
+            node_type_id: "i3.xlarge"
+            num_workers: 2

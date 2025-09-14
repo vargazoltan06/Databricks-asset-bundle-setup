@@ -1,0 +1,206 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Databricks Asset Bundle</title>
+  <link rel="stylesheet" href="https://stackedit.io/style.css" />
+</head>
+
+<body class="stackedit">
+  <div class="stackedit__html"><h1 id="databricks-asset-bundle-setup">Databricks Asset Bundle setup</h1>
+<h2 id="databrick-cli-installation">#1: Databrick CLI Installation</h2>
+<p>Use the package manager <a href="https://pip.pypa.io/en/stable/">pip</a> to install databricks CLI.</p>
+<pre class=" language-bash"><code class="prism  language-bash">pip <span class="token function">install</span> databricks-cli
+</code></pre>
+<h2 id="make-a-directory-for-your-asset-bundle-and-put-the-databricks.yml-file-into-it">#2: Make a directory for your Asset Bundle and put the databricks.yml file into it</h2>
+<pre class=" language-bash"><code class="prism  language-bash"><span class="token function">mkdir</span> databricks_asset_bundle
+<span class="token function">cd</span> databricks_asset_bundle
+</code></pre>
+<h2 id="add-databricks-workspace-in-databricks.yml">#3: Add databricks workspace in databricks.yml</h2>
+<pre class=" language-python"><code class="prism  language-python">targets<span class="token punctuation">:</span>
+  dev<span class="token punctuation">:</span>
+    <span class="token comment"># The default target uses 'mode: development' to create a development copy.</span>
+    <span class="token comment"># - Deployed resources get prefixed with '[dev my_user_name]'</span>
+    <span class="token comment"># - Any job schedules and triggers are paused by default.</span>
+    <span class="token comment"># See also https://docs.databricks.com/dev-tools/bundles/deployment-modes.html.</span>
+    mode<span class="token punctuation">:</span> development
+    default<span class="token punctuation">:</span> true
+    workspace<span class="token punctuation">:</span>
+      host<span class="token punctuation">:</span> <span class="token string">"https://&lt;your-databricks-host&gt;"</span> <span class="token comment"># URL of your Databricks workspace (e.g., https://your_instance.cloud.databricks.com)</span>
+</code></pre>
+<h2 id="add-notebooks-to-the-databricks.yml">#4: Add notebooks to the databricks.yml</h2>
+<pre class=" language-python"><code class="prism  language-python">resources<span class="token punctuation">:</span>
+  jobs<span class="token punctuation">:</span>  <span class="token comment"># Define Databricks Jobs</span>
+    my_simple_job<span class="token punctuation">:</span>  <span class="token comment"># Unique identifier for your job</span>
+      name<span class="token punctuation">:</span> <span class="token string">"SimpleJob"</span>
+      tasks<span class="token punctuation">:</span>
+        <span class="token operator">-</span> task_key<span class="token punctuation">:</span> <span class="token string">"my_notebook_task"</span> <span class="token comment"># Unique identifier for your task</span>
+          notebook_task<span class="token punctuation">:</span>
+            notebook_path<span class="token punctuation">:</span> <span class="token operator">/</span>Users<span class="token operator">/</span><span class="token operator">&lt;</span>your<span class="token operator">-</span>email<span class="token operator">&gt;</span><span class="token operator">/</span>my_notebook <span class="token comment"># Path to your Databricks notebook</span>
+</code></pre>
+<h2 id="make-a-.gitignore-file-in-the-databricks_asset_bundle-directory-next-to-the-databricks.yml">#5 Make a .gitignore file in the databricks_asset_bundle directory next to the databricks.yml</h2>
+<pre class=" language-python"><code class="prism  language-python"><span class="token punctuation">.</span>databricks<span class="token operator">/</span>
+build<span class="token operator">/</span>
+dist<span class="token operator">/</span>
+__pycache__<span class="token operator">/</span>
+<span class="token operator">*</span><span class="token punctuation">.</span>egg<span class="token operator">-</span>info
+<span class="token punctuation">.</span>venv<span class="token operator">/</span>
+<span class="token punctuation">.</span>pytest_cache<span class="token operator">/</span>
+</code></pre>
+<h2 id="authenticate-with-github">#5: Authenticate with GitHub</h2>
+<ol>
+<li>Create a new repository in github</li>
+<li>Initialize Git in your project directory:</li>
+</ol>
+<pre class=" language-bash"><code class="prism  language-bash">    - <span class="token function">git</span> init
+    - <span class="token function">git</span> add <span class="token keyword">.</span>
+    - <span class="token function">git</span> commit -m <span class="token string">"Initial commit"</span>
+</code></pre>
+<ol start="3">
+<li>Add remote origin to git repository from the URL you copied in Step 1 and Push your code to GitHub:</li>
+</ol>
+<pre class=" language-bash"><code class="prism  language-bash">    - <span class="token function">git</span> remote add origin <span class="token operator">&lt;</span>your-github-repo-url<span class="token operator">&gt;</span>
+    - <span class="token function">git</span> push -u origin main
+</code></pre>
+<h2 id="adding-cicd-to-your-project-with-github-actions">#6: Adding CI/CD to your project with GitHub Actions</h2>
+<h2 id="step-1">Step 1:</h2>
+<ol>
+<li>In the terminal run this command.(replace “YourResourceGroupName” with your Resource group from the Azure databricks service.</li>
+</ol>
+<pre class=" language-bash"><code class="prism  language-bash">RESOURCE_GROUP_ID<span class="token operator">=</span><span class="token punctuation">$(</span>az group show --name <span class="token string">"YourResourceGroupName"</span> --query <span class="token function">id</span> -o tsv<span class="token punctuation">)</span>
+</code></pre>
+<ol start="2">
+<li>Then run this:</li>
+</ol>
+<pre class=" language-bash"><code class="prism  language-bash">az ad sp create-for-rbac --name <span class="token string">"YourServicePrincipalName"</span> --role <span class="token string">"Contributor"</span> --scopes <span class="token variable">$RESOURCE_GROUP_ID</span>
+</code></pre>
+<p>The command line will print the following output:</p>
+<pre class=" language-python"><code class="prism  language-python"><span class="token punctuation">{</span>
+  <span class="token string">"appId"</span><span class="token punctuation">:</span> <span class="token string">"UUID"</span><span class="token punctuation">,</span>
+  <span class="token string">"displayName"</span><span class="token punctuation">:</span> <span class="token string">"&lt;name-foryour-sp&gt;"</span><span class="token punctuation">,</span>
+  <span class="token string">"password"</span><span class="token punctuation">:</span> <span class="token string">"system-generated-password"</span><span class="token punctuation">,</span>
+  <span class="token string">"tenant"</span><span class="token punctuation">:</span> <span class="token string">"&lt;your-tenant-id&gt;"</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Save this information in a safe place.</p>
+<h2 id="step-2-create-a-service-principal">Step 2: Create a service principal</h2>
+<pre class=" language-bash"><code class="prism  language-bash">    1. As a workspace admin, log <span class="token keyword">in</span> to the Azure Databricks workspace.
+    2. Click your username <span class="token keyword">in</span> the <span class="token function">top</span> bar of the Azure Databricks workspace and <span class="token keyword">select</span> Settings.
+    3. Click on the Identity and access tab.
+    4. Next to Service principals, click Manage.
+    5. Click Add <span class="token function">service</span> principal.
+    6. Click the drop-down arrow <span class="token keyword">in</span> the search box and <span class="token keyword">then</span> click Add new.
+    7. Under Management, choose Microsoft Entra application ID<span class="token punctuation">(</span>Copy and <span class="token function">paste</span> the <span class="token string">"appId"</span> from Step 1<span class="token operator">!</span><span class="token punctuation">)</span>.
+    8. Enter a name <span class="token keyword">for</span> the <span class="token function">service</span> principal<span class="token punctuation">(</span>It could be the <span class="token string">"displayName"</span> from the Step 1<span class="token punctuation">)</span>.
+    9. Click Add.
+</code></pre>
+<h2 id="step-3-create-an-oauth-secret-for-a-service-principal">Step 3: Create an OAuth secret for a service principal</h2>
+<pre class=" language-bash"><code class="prism  language-bash">   1. On your <span class="token function">service</span> principal’s details page click the Secrets tab.
+   2. Under OAuth secrets, click Generate secret.
+   3. Copy the displayed Secret and Client ID, and <span class="token keyword">then</span> click Done.
+   4. On the left menu go to the workspaces.
+   5. Select the account.
+   6. Go to permission
+   7. Add permission
+   8. Choose the <span class="token function">service</span> principal that you created before and <span class="token keyword">set</span> it to admin. 
+   9. Save
+</code></pre>
+<h2 id="step-4-create-a-databricks-personal-token-to-your-azure-service-principal-using-the-databricks-cli">Step 4: Create a Databricks personal token to your Azure Service Principal using the databricks cli</h2>
+<p>Open the file with VS code</p>
+<pre class=" language-bash"><code class="prism  language-bash">code ~/.databrickscfg
+</code></pre>
+<p>Add this to your configuration file:</p>
+<pre class=" language-bash"><code class="prism  language-bash"><span class="token punctuation">[</span>your-sp-profile-name<span class="token punctuation">]</span>
+host          <span class="token operator">=</span> https://<span class="token operator">&lt;</span>host<span class="token operator">&gt;</span>.azuredatabricks.net
+client_id     <span class="token operator">=</span> <span class="token operator">&lt;</span>appId<span class="token operator">&gt;</span>
+client_secret <span class="token operator">=</span> <span class="token operator">&lt;</span>service principle Oauth Token<span class="token operator">&gt;</span>
+</code></pre>
+<p>Check if profile is working:</p>
+<pre class=" language-bash"><code class="prism  language-bash">databricks auth profiles
+databricks auth <span class="token function">env</span> --profile <span class="token operator">&lt;</span><span class="token punctuation">[</span>your-sp-profile-name<span class="token punctuation">]</span><span class="token operator">&gt;</span>
+</code></pre>
+<p>Validate bundle if it is on the right profile:</p>
+<pre class=" language-bash"><code class="prism  language-bash">databricks bundle validate --profile <span class="token operator">&lt;</span><span class="token punctuation">[</span>your-sp-profile-name<span class="token punctuation">]</span><span class="token operator">&gt;</span> -t dev
+</code></pre>
+<h2 id="step-5-create-personal-acces-token-pat">Step 5: Create Personal Acces Token (PAT)</h2>
+<p>Run this command:</p>
+<pre class=" language-bash"><code class="prism  language-bash">databricks tokens create --comment dab -p <span class="token operator">&lt;</span><span class="token punctuation">[</span>your-sp-profile-name<span class="token punctuation">]</span><span class="token operator">&gt;</span>
+</code></pre>
+<p>It will return a json with the following format:</p>
+<pre class=" language-python"><code class="prism  language-python"><span class="token punctuation">{</span>
+  <span class="token string">"token_info"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"comment"</span><span class="token punctuation">:</span><span class="token string">"dab"</span><span class="token punctuation">,</span>
+    <span class="token string">"creation_time"</span><span class="token punctuation">:</span><span class="token number">1718442556929</span><span class="token punctuation">,</span>
+    <span class="token string">"expiry_time"</span><span class="token punctuation">:</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">,</span>
+    <span class="token string">"token_id"</span><span class="token punctuation">:</span><span class="token string">"uuid"</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token string">"token_value"</span><span class="token punctuation">:</span><span class="token string">"dapi-number-long-string"</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Save token_value in a safe place.</p>
+<h2 id="step-6--set-the-token-as-a-secret-within-your-cicd-environment.">Step 6:  Set the token as a secret within your CI/CD environment.</h2>
+<pre><code>1. Go to your GitHub Repository Settings: Find the "Settings" tab for your repository.
+2. Go to Secrets and variables (in the left side menu) and click actions.
+3. Add a New Repository Secret: Create a new secret with the name SP_TOKEN (or any name you prefer) and paste in the token you created (VALUE = the token_value from the previous step).
+</code></pre>
+<h2 id="step-7-create-your-github-actions-workflow-file">Step 7: Create Your GitHub Actions Workflow File</h2>
+<p>Create a folder .github/workflows in the root of your project</p>
+<p>Create a file called “prod-deployment.yml”</p>
+<pre class=" language-python"><code class="prism  language-python">name<span class="token punctuation">:</span> <span class="token string">"Databricks Bundle Deployment"</span>
+
+concurrency<span class="token punctuation">:</span> <span class="token number">1</span>
+
+on<span class="token punctuation">:</span>
+ push<span class="token punctuation">:</span>
+   branches<span class="token punctuation">:</span>
+     <span class="token operator">-</span> master
+
+jobs<span class="token punctuation">:</span> 
+ deploy<span class="token punctuation">:</span>
+   name<span class="token punctuation">:</span> <span class="token string">"Deploy bundle"</span>
+   runs<span class="token operator">-</span>on<span class="token punctuation">:</span> ubuntu<span class="token operator">-</span>latest
+   
+   steps<span class="token punctuation">:</span>
+     <span class="token operator">-</span> name<span class="token punctuation">:</span> Checkout repository
+       uses<span class="token punctuation">:</span> actions<span class="token operator">/</span>checkout@v3
+
+     <span class="token operator">-</span> name<span class="token punctuation">:</span> Set up Python
+       uses<span class="token punctuation">:</span> actions<span class="token operator">/</span>setup<span class="token operator">-</span>python@v4
+       <span class="token keyword">with</span><span class="token punctuation">:</span>
+         python<span class="token operator">-</span>version<span class="token punctuation">:</span> <span class="token string">'3.11'</span>
+
+     <span class="token operator">-</span> uses<span class="token punctuation">:</span> databricks<span class="token operator">/</span>setup<span class="token operator">-</span>cli@main
+
+     <span class="token operator">-</span> run<span class="token punctuation">:</span> databricks bundle deploy
+       working<span class="token operator">-</span>directory<span class="token punctuation">:</span> <span class="token punctuation">.</span>
+       env<span class="token punctuation">:</span>
+         DATABRICKS_TOKEN<span class="token punctuation">:</span> $<span class="token punctuation">{</span><span class="token punctuation">{</span> secrets<span class="token punctuation">.</span>SP_TOKEN <span class="token punctuation">}</span><span class="token punctuation">}</span>
+         DATABRICKS_BUNDLE_ENV<span class="token punctuation">:</span> prod
+</code></pre>
+<p>Add a prod target to your databricks.yaml file:</p>
+<pre class=" language-bash"><code class="prism  language-bash">targets:
+  dev:
+    mode: development
+    default: <span class="token boolean">true</span>
+    workspace:
+      host: <span class="token operator">&lt;</span>workspaceurl-dev<span class="token operator">&gt;</span>
+
+  prod:
+    mode: production
+    workspace:
+      host: <span class="token operator">&lt;</span>workspaceurl-dev<span class="token operator">&gt;</span>
+      root_path: /Users/<span class="token variable">${workspace.current_user.userName}</span>/.bundle/<span class="token variable">${bundle.name}</span>/<span class="token variable">${bundle.target}</span>
+    run_as:
+      service_principal_name: <span class="token operator">&lt;</span>service-principal-uuid<span class="token operator">&gt;</span>
+</code></pre>
+<p>Commit and push your code to the master branch</p>
+<pre class=" language-bash"><code class="prism  language-bash"><span class="token function">git</span> add <span class="token keyword">.</span> <span class="token operator">&amp;&amp;</span> <span class="token function">git</span> commit -m <span class="token string">"test cicd"</span> <span class="token operator">&amp;&amp;</span> <span class="token function">git</span> push origin master
+</code></pre>
+<p>Check the GitHub Actions tab in your repository to see the workflow running.</p>
+<p>Check the Databricks workspace to see if the job was created and run successfully.</p>
+</div>
+</body>
+
+</html>
